@@ -31,7 +31,11 @@ try {
     <i class="bi bi-list"></i>
   </button>
 
-  <div class="navbar-title"><?= htmlspecialchars($navbarTitle) ?></div>
+  <div class="navbar-title">
+    <span class="text-muted fw-medium d-none d-md-inline">Workspace</span>
+    <span class="text-muted mx-1 d-none d-md-inline">/</span>
+    <span class="fw-bold text-dark"><?= htmlspecialchars($navbarTitle) ?></span>
+  </div>
 
   <form action="<?= BASE_URL ?>/jobs" method="GET" class="navbar-search d-none d-lg-block">
     <i class="bi bi-search"></i>

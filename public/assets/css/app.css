@@ -22,10 +22,10 @@
   --hp-primary-hover:  #4338CA;
   --hp-primary-subtle: #EEF2FF;
 
-  --hp-text:           #0F172A;
-  --hp-text-secondary: #334155;
-  --hp-text-muted:     #475569;
-  --hp-text-light:     #64748B;
+  --hp-text:           #090D16;
+  --hp-text-secondary: #1E293B;
+  --hp-text-muted:     #334155;
+  --hp-text-light:     #475569;
 
   --hp-emerald-bg:     #ECFDF5;
   --hp-emerald-fg:     #047857;
@@ -152,12 +152,97 @@ a:hover { color: var(--hp-primary-hover); }
 .hp-topbar-link:hover,
 .hp-topbar-link.active { color: var(--hp-text); }
 
-.hp-auth-main {
+/* ── Split-Screen Executive Auth (Matching Reference 3) ───── */
+.hp-auth-split {
+  min-height: 100vh;
+  display: flex;
+  background: var(--hp-canvas);
+}
+
+.hp-auth-left {
+  display: none;
+  flex: 0 0 46%;
+  background-color: #0B1120;
+  background-image:
+    radial-gradient(circle at 20% 22%, rgba(79, 70, 229, 0.22), transparent 52%),
+    radial-gradient(circle at 75% 75%, rgba(37, 99, 235, 0.16), transparent 50%),
+    linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+  background-size: auto, auto, 32px 32px, 32px 32px;
+  color: #F8FAFC;
+  padding: 2.5rem 3rem;
+  flex-direction: column;
+  justify-content: space-between;
+  border-right: 1px solid #1E293B;
+}
+
+.hp-version-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.5rem;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #CBD5E1;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.hp-auth-hero-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 2.15rem;
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.03em;
+  color: #FFFFFF;
+  margin-bottom: 0.9rem;
+}
+
+.hp-auth-hero-desc {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: #CBD5E1;
+  max-width: 44ch;
+  margin-bottom: 1.75rem;
+}
+
+.hp-auth-preview {
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: var(--radius-card);
+  padding: 1.25rem;
+  backdrop-filter: blur(10px);
+}
+
+.hp-auth-preview-tile {
+  background: rgba(30, 41, 59, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+}
+
+.hp-auth-right {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem 2rem;
+  background: var(--hp-surface);
+}
+
+.hp-auth-right-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.hp-auth-right-body {
   flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 2rem 1rem 3rem;
+  padding: 1rem 0 2rem;
 }
 
 .hp-auth-card {
@@ -166,8 +251,32 @@ a:hover { color: var(--hp-primary-hover); }
   background: var(--hp-surface);
   border: 1px solid var(--hp-border);
   border-radius: var(--radius-card);
-  padding: 2rem;
-  box-shadow: var(--shadow-sm);
+  padding: 2.1rem;
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.05);
+}
+
+.hp-auth-welcome-pill {
+  display: inline-block;
+  padding: 0.18rem 0.65rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--hp-border);
+  background: var(--hp-canvas);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--hp-text-secondary);
+  margin-bottom: 0.65rem;
+}
+
+.hp-brand-emblem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+@media (min-width: 992px) {
+  .hp-auth-left { display: flex; }
 }
 
 .hp-auth-title {
@@ -778,7 +887,52 @@ a:hover { color: var(--hp-primary-hover); }
 .job-title a:hover { color: var(--hp-primary); }
 .job-company { font-size: 0.82rem; color: var(--hp-text-muted); }
 
-/* ── Profile Readiness Progress Bar & Shortcuts ───────────── */
+/* ── Profile Readiness Donut Ring & KPI 5-Col Grid ────────── */
+.hp-donut-wrap {
+  position: relative;
+  width: 118px;
+  height: 118px;
+  margin: 0.25rem auto 0.85rem;
+}
+.hp-donut-svg { width: 118px; height: 118px; transform: rotate(-90deg); }
+.hp-donut-track { fill: none; stroke: #E2E8F0; stroke-width: 9; }
+.hp-donut-fill { fill: none; stroke: var(--hp-primary); stroke-width: 9; stroke-linecap: round; transition: stroke-dashoffset 450ms ease; }
+.hp-donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.hp-donut-pct {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--hp-text);
+}
+.hp-donut-sub { font-size: 0.72rem; font-weight: 600; color: var(--hp-text-muted); }
+
+.hp-step-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
+}
+.hp-step-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: #CBD5E1;
+}
+.hp-step-dot.done { background: var(--hp-primary); }
+
+.hp-kpi-5 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 0.9rem;
+}
+
 .hp-progress-track {
   width: 100%; height: 8px;
   background: var(--hp-surface-muted);

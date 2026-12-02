@@ -85,9 +85,9 @@ document.addEventListener('keydown', function (e) {
   }
 });
 </script>
-<script src="<?= BASE_URL ?>/assets/js/app.js"></script>
+<script src="<?= BASE_URL ?>/assets/js/app.js?v=2.1"></script>
 <?php if (Auth::check()): ?>
-<script src="<?= BASE_URL ?>/assets/js/assistant.js"></script>
+<script src="<?= BASE_URL ?>/assets/js/assistant.js?v=2.1"></script>
 <?php endif; ?>
 <?= $extraScripts ?? '' ?>
 </body>

@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 use HirePilot\Core\Auth;
 use HirePilot\Core\Database;
+use HirePilot\Helpers\BrandLogo;
 
 $user        = Auth::user();
 $isAdmin     = Auth::isAdmin();
@@ -31,7 +32,7 @@ try {
 ?>
 <aside class="app-sidebar" id="app-sidebar">
   <a href="<?= BASE_URL ?>/dashboard" class="sidebar-brand">
-    <div class="sidebar-brand-icon"><i class="bi bi-send-fill"></i></div>
+    <?= BrandLogo::appMark(32) ?>
     <span class="sidebar-brand-name">HirePilot AI</span>
   </a>
 

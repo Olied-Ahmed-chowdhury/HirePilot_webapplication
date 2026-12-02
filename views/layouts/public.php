@@ -7,6 +7,7 @@
 declare(strict_types=1);
 
 use HirePilot\Core\Flash;
+use HirePilot\Helpers\BrandLogo;
 
 $pageTitle ??= 'About & Author';
 ?>
@@ -16,7 +17,7 @@ $pageTitle ??= 'About & Author';
   <header class="hp-minimal-topbar">
     <div class="hp-topbar-inner">
       <a href="<?= BASE_URL ?>/auth/login" class="hp-wordmark">
-        <span class="hp-wordmark-mark"><i class="bi bi-send-fill"></i></span>
+        <?= BrandLogo::appMark(30) ?>
         <span>HirePilot AI</span>
       </a>
       <div class="d-flex align-items-center gap-3">

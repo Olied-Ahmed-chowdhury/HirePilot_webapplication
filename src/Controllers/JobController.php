@@ -44,8 +44,9 @@ class JobController
             $this->liveService->syncFromFantasticJobs($userId, '', 15);
         }
 
-        $page = max(1, (int)($_GET['page'] ?? 1));
-        $filters = [
+        $page     = max(1, (int)($_GET['page'] ?? 1));
+        $minMatch = max(0, min(100, (int)($_GET['min_match'] ?? 0)));
+        $filters  = [
             'q'                => $_GET['q'] ?? '',
             'job_type'         => $_GET['job_type'] ?? '',
             'experience_level' => $_GET['experience_level'] ?? '',
@@ -53,7 +54,7 @@ class JobController
             'location'         => $_GET['location'] ?? '',
         ];
 
-        $result = $this->jobModel->search($filters, $page, 9);
+        $result = $this->jobModel->search($filters, $page, $minMatch > 0 ? 50 : 9);
 
         // Calculate relevance scores for current candidate
         $userSkills = [];
@@ -67,11 +68,22 @@ class JobController
             $user['work_preference'] ?? 'any'
         );
 
+        if ($minMatch > 0) {
+            $rankedJobs = array_values(array_filter(
+                $rankedJobs,
+                fn($j) => ((int) ($j['match_score'] ?? 0)) >= $minMatch
+            ));
+            $result['total']       = count($rankedJobs);
+            $result['total_pages'] = max(1, (int) ceil(count($rankedJobs) / 9));
+            $rankedJobs            = array_slice($rankedJobs, ($page - 1) * 9, 9);
+        }
+
         $result['jobs'] = $rankedJobs;
         $resumeQuery    = $this->liveService->buildQueryFromResumeAndProfile($userId, $user);
         $liveCount      = $this->jobModel->countExternal();
+        $resumes        = (new Resume())->getAllByUser($userId);
 
-        $pageTitle = 'Explore Jobs';
+        $pageTitle = 'Job Discovery';
         $navbarTitle = 'Job Discovery';
 
         ob_start();
@@ -173,6 +185,19 @@ class JobController
         $user       = $userModel->findById($userId);
         $userSkills = !empty($user['skills']) ? (is_string($user['skills']) ? json_decode($user['skills'], true) : $user['skills']) : [];
         $matchScore = $this->matchingService->calculateScore($job, $userSkills ?: [], $user['work_preference'] ?? 'any');
+
+        if (($_GET['format'] ?? '') === 'json' || !empty($_SERVER['HTTP_X_REQUESTED_WITH'])) {
+            header('Content-Type: application/json');
+            echo json_encode([
+                'ok'           => true,
+                'job'          => $job,
+                'match_score'  => $matchScore,
+                'already_saved'=> (bool) $existingApp,
+                'app_id'       => $existingApp['id'] ?? null,
+                'app_status'   => $existingApp['status'] ?? null,
+            ]);
+            return;
+        }
 
         $pageTitle   = $job['title'] . ' at ' . $job['company'];
         $navbarTitle = 'Job Details';

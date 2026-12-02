@@ -31,25 +31,26 @@ $skills = !empty($job['skills_required']) ? (is_string($job['skills_required']) 
           </div>
         </div>
 
-        <span class="badge bg-light text-dark border px-3 py-2">
-          Relevance: <?= (int) $matchScore ?>%
+        <?php $matchClass = $matchScore >= 75 ? 'hp-match-high' : ($matchScore >= 50 ? 'hp-match-mid' : 'hp-match-low'); ?>
+        <span class="hp-match-pill <?= $matchClass ?>">
+          <?= (int) $matchScore ?>% Match
         </span>
       </div>
 
       <div class="d-flex flex-wrap gap-2 py-3 border-top border-bottom my-3">
-        <span class="badge bg-light text-dark border fw-normal px-2 py-1">
+        <span class="hp-skill-chip">
           <i class="bi bi-briefcase me-1"></i> <?= ucfirst($job['job_type']) ?>
         </span>
-        <span class="badge bg-light text-dark border fw-normal px-2 py-1">
+        <span class="hp-skill-chip">
           <i class="bi bi-bar-chart me-1"></i> <?= ucfirst($job['experience_level']) ?> Level
         </span>
         <?php if (!empty($job['is_remote'])): ?>
-          <span class="badge bg-light text-dark border fw-normal px-2 py-1">
+          <span class="hp-skill-chip">
             <i class="bi bi-laptop me-1"></i> Remote
           </span>
         <?php endif; ?>
         <?php if (!empty($job['salary_min'])): ?>
-          <span class="badge bg-light text-dark border fw-normal px-2 py-1">
+          <span class="hp-skill-chip mono-num">
             <?= number_format((float) $job['salary_min']) ?> - <?= number_format((float) $job['salary_max']) ?> <?= htmlspecialchars($job['salary_currency']) ?>
           </span>
         <?php endif; ?>
@@ -76,7 +77,7 @@ $skills = !empty($job['skills_required']) ? (is_string($job['skills_required']) 
           <h6 class="fw-bold mb-2">Required Skills</h6>
           <div class="d-flex flex-wrap gap-2">
             <?php foreach ($skills as $s): ?>
-              <span class="badge bg-light text-dark border fw-normal px-2 py-1"><?= htmlspecialchars($s) ?></span>
+              <span class="hp-skill-chip"><?= htmlspecialchars($s) ?></span>
             <?php endforeach; ?>
           </div>
         </div>

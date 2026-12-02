@@ -79,8 +79,30 @@ class DashboardController
         );
         $topJobs = array_slice($recommendedJobs, 0, 4);
 
+        $totalJobsCount = (int) ($this->db->fetchOne(
+            "SELECT COUNT(*) AS c FROM jobs WHERE status = 'active'"
+        )['c'] ?? 0);
+
+        $resumeCount = (int) ($this->db->fetchOne(
+            "SELECT COUNT(*) AS c FROM resumes WHERE user_id = :uid",
+            [':uid' => $userId]
+        )['c'] ?? 0);
+
+        // Compute dynamic Profile Readiness (0-100%)
+        $readinessChecks = [
+            !empty($user['target_role']),
+            !empty($user['experience_level']),
+            !empty($userSkills),
+            !empty($user['work_preference']) && $user['work_preference'] !== 'any',
+            !empty($user['preferred_location']),
+            !empty($user['career_goals']),
+            $resumeCount > 0,
+        ];
+        $passedChecks     = count(array_filter($readinessChecks));
+        $profileReadiness = (int) round(($passedChecks / count($readinessChecks)) * 100);
+
         $dbDriver    = strtoupper($this->db->getDriver());
-        $pageTitle   = 'Dashboard';
+        $pageTitle   = 'Overview';
         $navbarTitle = 'Workspace Overview';
 
         ob_start();

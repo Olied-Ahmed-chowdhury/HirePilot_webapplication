@@ -54,9 +54,12 @@ class Router
             $method = strtoupper($_POST['_method']);
         }
 
-        $uri      = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
-        $basePath = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/');
-        $path     = '/' . ltrim(str_replace($basePath, '', $uri), '/') ?: '/';
+        $uri      = (string) (parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/');
+        $basePath = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '')), '/');
+        if ($basePath !== '' && $basePath !== '/' && str_starts_with($uri, $basePath)) {
+            $uri = substr($uri, strlen($basePath));
+        }
+        $path = '/' . ltrim($uri, '/');
 
         foreach (self::$routes as $route) {
             if ($route['method'] !== $method) {

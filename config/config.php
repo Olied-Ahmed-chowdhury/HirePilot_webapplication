@@ -40,12 +40,17 @@ function env(string $key, mixed $default = null): mixed
     };
 }
 
+$isVercel = !empty($_ENV['VERCEL']) || !empty($_SERVER['VERCEL']) || getenv('VERCEL');
+$detectedAppUrl = $isVercel && !empty($_SERVER['HTTP_HOST'])
+    ? 'https://' . $_SERVER['HTTP_HOST']
+    : env('APP_URL', 'http://localhost/HirePilot_webapplication/public');
+
 $CONFIG = [
     'app' => [
         'name'    => env('APP_NAME', 'HirePilot AI'),
         'env'     => env('APP_ENV', 'development'),
-        'debug'   => env('APP_DEBUG', true),
-        'url'     => env('APP_URL', 'http://localhost/HirePilot_webapplication/public'),
+        'debug'   => env('APP_DEBUG', !$isVercel),
+        'url'     => $detectedAppUrl,
         'version' => env('APP_VERSION', '1.3.0'),
         'secret'  => env('APP_SECRET', 'default_secret_change_in_production'),
     ],
@@ -57,7 +62,9 @@ $CONFIG = [
         'user'        => env('DB_USER', 'root'),
         'pass'        => env('DB_PASS', ''),
         'charset'     => env('DB_CHARSET', 'utf8mb4'),
-        'sqlite_path' => dirname(__DIR__) . '/storage/database/hirepilot.sqlite',
+        'sqlite_path' => $isVercel
+            ? sys_get_temp_dir() . '/hirepilot.sqlite'
+            : dirname(__DIR__) . '/storage/database/hirepilot.sqlite',
     ],
 
     'ai' => [
@@ -83,7 +90,9 @@ $CONFIG = [
     'upload' => [
         'max_size'      => (int) env('UPLOAD_MAX_SIZE', 5242880),
         'allowed_types' => explode(',', (string) env('UPLOAD_ALLOWED_TYPES', 'pdf,doc,docx')),
-        'path'          => dirname(__DIR__) . '/' . env('UPLOAD_PATH', 'storage/uploads'),
+        'path'          => $isVercel
+            ? sys_get_temp_dir() . '/hirepilot_uploads'
+            : dirname(__DIR__) . '/' . env('UPLOAD_PATH', 'storage/uploads'),
     ],
 
     'session' => [

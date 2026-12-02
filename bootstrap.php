@@ -39,13 +39,21 @@ ini_set('session.use_strict_mode', '1');
 ini_set('session.cookie_httponly', '1');
 ini_set('session.cookie_samesite', 'Lax');
 
-// Ensure writable local session directory if default /tmp is inaccessible
+// Ensure writable local session directory (fallback to sys temp dir on serverless)
 $sessionDir = STORAGE_PATH . '/sessions';
 if (!is_dir($sessionDir)) {
     @mkdir($sessionDir, 0755, true);
 }
 if (is_dir($sessionDir) && is_writable($sessionDir)) {
     session_save_path($sessionDir);
+} else {
+    $tmpSess = sys_get_temp_dir() . '/hirepilot_sessions';
+    if (!is_dir($tmpSess)) {
+        @mkdir($tmpSess, 0755, true);
+    }
+    if (is_dir($tmpSess) && is_writable($tmpSess)) {
+        session_save_path($tmpSess);
+    }
 }
 
 session_set_cookie_params([

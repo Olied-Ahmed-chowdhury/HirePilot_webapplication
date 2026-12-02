@@ -10,46 +10,46 @@ use HirePilot\Core\Csrf;
 
 $currentStatus = $_GET['status'] ?? '';
 $statuses = [
-    'saved'               => ['label' => 'Saved', 'icon' => 'bi-bookmark', 'badge' => 'secondary'],
-    'applied'             => ['label' => 'Applied', 'icon' => 'bi-send', 'badge' => 'primary'],
-    'under_review'        => ['label' => 'Under Review', 'icon' => 'bi-hourglass-split', 'badge' => 'warning'],
-    'interview_scheduled' => ['label' => 'Interviewing', 'icon' => 'bi-calendar-check', 'badge' => 'info'],
-    'offer_received'      => ['label' => 'Offer Received', 'icon' => 'bi-trophy', 'badge' => 'success'],
-    'rejected'            => ['label' => 'Rejected', 'icon' => 'bi-x-circle', 'badge' => 'danger'],
-    'withdrawn'           => ['label' => 'Withdrawn', 'icon' => 'bi-arrow-return-left', 'badge' => 'dark'],
+    'saved'               => ['label' => 'Saved', 'icon' => 'bi-bookmark'],
+    'applied'             => ['label' => 'Applied', 'icon' => 'bi-send'],
+    'under_review'        => ['label' => 'Under Review', 'icon' => 'bi-hourglass-split'],
+    'interview_scheduled' => ['label' => 'Interviewing', 'icon' => 'bi-calendar-check'],
+    'offer_received'      => ['label' => 'Offer Received', 'icon' => 'bi-trophy'],
+    'rejected'            => ['label' => 'Rejected', 'icon' => 'bi-x-circle'],
+    'withdrawn'           => ['label' => 'Withdrawn', 'icon' => 'bi-arrow-return-left'],
 ];
 ?>
 <div class="page-header">
   <div>
-    <h2 class="page-title">Application Pipeline</h2>
-    <p class="page-subtitle">Track, update and manage every active job application in real time</p>
+    <h1 class="page-title">Application Pipeline</h1>
+    <p class="page-subtitle">Track, update, and record company responses across every stage</p>
   </div>
-  <a href="<?= BASE_URL ?>/jobs" class="btn btn-primary shadow-sm">
-    <i class="bi bi-search me-1"></i> Discover More Jobs
+  <a href="<?= BASE_URL ?>/jobs" class="btn btn-primary btn-sm">
+    <i class="bi bi-search me-1"></i>Discover Jobs
   </a>
 </div>
 
-<!-- Interactive Status Pipeline Filter Pills -->
+<!-- Pipeline Filter Pills -->
 <div class="filter-pills mb-4">
   <a href="<?= BASE_URL ?>/applications" class="filter-pill <?= empty($currentStatus) ? 'active' : '' ?>">
-    <i class="bi bi-grid-fill"></i> All Applications (<?= array_sum($statusCounts) ?>)
+    All (<span class="mono-num"><?= array_sum($statusCounts) ?></span>)
   </a>
   <?php foreach ($statuses as $k => $meta): ?>
     <a href="<?= BASE_URL ?>/applications?status=<?= $k ?>" class="filter-pill <?= $currentStatus === $k ? 'active' : '' ?>">
-      <i class="bi <?= $meta['icon'] ?>"></i> <?= $meta['label'] ?>
-      <span class="badge bg-light text-dark border ms-1" style="font-size: .7rem;"><?= $statusCounts[$k] ?? 0 ?></span>
+      <?= $meta['label'] ?>
+      <span class="mono-num opacity-75"><?= $statusCounts[$k] ?? 0 ?></span>
     </a>
   <?php endforeach; ?>
 </div>
 
 <?php if (empty($applications)): ?>
   <div class="hp-card p-5 text-center">
-    <div class="empty-icon"><i class="bi bi-kanban text-muted" style="font-size: 3.5rem;"></i></div>
-    <h4 class="fw-bold mt-2">No applications found in this stage</h4>
-    <p class="text-muted mx-auto" style="max-width: 480px;">
-      Explore curated job opportunities and use HirePilot AI to generate tailored cover letters and track company responses.
-    </p>
-    <a href="<?= BASE_URL ?>/jobs" class="btn btn-primary mt-2">Browse Job Listings</a>
+    <div class="empty-icon"><i class="bi bi-kanban"></i></div>
+    <div class="empty-title">No applications in this stage</div>
+    <div class="empty-desc mb-3">
+      Explore job openings to save opportunities, generate tailored cover letters, and track company responses.
+    </div>
+    <a href="<?= BASE_URL ?>/jobs" class="btn btn-primary btn-sm">Browse Job Listings</a>
   </div>
 <?php else: ?>
   <div class="hp-card p-0">
@@ -57,10 +57,10 @@ $statuses = [
       <table class="hp-table">
         <thead>
           <tr>
-            <th>Company & Opportunity</th>
+            <th>Company &amp; Role</th>
             <th>Location</th>
             <th>Type</th>
-            <th>Current Pipeline Stage</th>
+            <th>Pipeline Stage</th>
             <th>Applied Date</th>
             <th class="text-end">Actions</th>
           </tr>
@@ -69,7 +69,7 @@ $statuses = [
           <?php foreach ($applications as $app): ?>
             <tr>
               <td>
-                <div class="fw-bold">
+                <div class="fw-semibold">
                   <a href="<?= BASE_URL ?>/applications/<?= $app['id'] ?>" class="text-dark">
                     <?= htmlspecialchars($app['job_title']) ?>
                   </a>
@@ -78,22 +78,18 @@ $statuses = [
               </td>
               <td class="small text-muted"><?= htmlspecialchars($app['job_location'] ?: 'Remote') ?></td>
               <td>
-                <span class="badge bg-light text-dark border small">
-                  <?= ucfirst($app['job_type']) ?>
-                </span>
+                <span class="hp-skill-chip"><?= ucfirst($app['job_type']) ?></span>
                 <?php if ($app['is_remote']): ?>
-                  <span class="badge bg-info bg-opacity-10 text-info border border-info small" style="font-size: .7rem;">Remote</span>
+                  <span class="hp-skill-chip">Remote</span>
                 <?php endif; ?>
               </td>
               <td>
-                <!-- Interactive AJAX Status Selector -->
                 <div class="dropdown d-inline-block">
-                  <button class="status-pill pill-<?= htmlspecialchars($app['status']) ?> dropdown-toggle border-0"
-                          type="button" data-bs-toggle="dropdown" aria-expanded="false" id="btn-status-<?= $app['id'] ?>"
-                          data-app-status="<?= $app['id'] ?>">
+                  <button class="status-pill pill-<?= htmlspecialchars($app['status']) ?> dropdown-toggle"
+                          type="button" data-bs-toggle="dropdown" aria-expanded="false" id="btn-status-<?= $app['id'] ?>">
                     <?= ucfirst(str_replace('_', ' ', $app['status'])) ?>
                   </button>
-                  <ul class="dropdown-menu shadow border" style="border-radius: 12px; font-size: .85rem;">
+                  <ul class="dropdown-menu hp-dropdown-menu">
                     <li><h6 class="dropdown-header">Update Stage</h6></li>
                     <?php foreach ($statuses as $stKey => $stMeta): ?>
                       <li>
@@ -106,16 +102,17 @@ $statuses = [
                   </ul>
                 </div>
               </td>
-              <td class="small text-muted">
-                <?= $app['applied_at'] ? date('M d, Y', strtotime($app['applied_at'])) : '<span class="text-secondary opacity-50">Not sent</span>' ?>
+              <td class="small text-muted mono-num">
+                <?= $app['applied_at'] ? date('M d, Y', strtotime($app['applied_at'])) : 'Not sent' ?>
               </td>
               <td class="text-end text-nowrap">
-                <a href="<?= BASE_URL ?>/applications/<?= $app['id'] ?>" class="btn btn-sm btn-outline-primary me-1" title="View details and notes">
-                  <i class="bi bi-pencil-square me-1"></i> Details
+                <a href="<?= BASE_URL ?>/applications/<?= $app['id'] ?>" class="btn btn-sm btn-outline-primary me-1">
+                  Details
                 </a>
-                <form action="<?= BASE_URL ?>/applications/<?= $app['id'] ?>/delete" method="POST" class="d-inline" onsubmit="return confirm('Remove application from tracker?');">
+                <form action="<?= BASE_URL ?>/applications/<?= $app['id'] ?>/delete" method="POST" class="d-inline delete-app-form">
                   <?= Csrf::field() ?>
-                  <button type="submit" class="btn btn-sm btn-outline-danger" title="Remove">
+                  <button type="button" class="btn btn-sm btn-outline-danger" title="Remove application"
+                          onclick="confirmAppDelete(this.closest('form'))">
                     <i class="bi bi-trash"></i>
                   </button>
                 </form>
@@ -131,7 +128,9 @@ $statuses = [
 <script>
 async function changeAppStatus(appId, newStatus, itemEl) {
   const btn = document.getElementById(`btn-status-${appId}`);
-  btnLoading(btn, true);
+  const prevHtml = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="hp-spinner me-1"></span>Saving...';
 
   try {
     const res = await Http.post(`<?= BASE_URL ?>/applications/${appId}/status`, {
@@ -140,19 +139,24 @@ async function changeAppStatus(appId, newStatus, itemEl) {
     });
 
     if (res.success) {
-      btn.className = `status-pill pill-${newStatus} dropdown-toggle border-0`;
+      btn.className = `status-pill pill-${newStatus} dropdown-toggle`;
       btn.textContent = res.readable;
       Toast.success(`Status updated to "${res.readable}"`);
-
-      // Update active in dropdown
       const menu = itemEl.closest('.dropdown-menu');
       menu.querySelectorAll('.dropdown-item').forEach(el => el.classList.remove('active'));
       itemEl.classList.add('active');
+    } else {
+      btn.innerHTML = prevHtml;
     }
   } catch (err) {
+    btn.innerHTML = prevHtml;
     Toast.error(err.message || 'Failed to update status');
   } finally {
-    btnLoading(btn, false);
+    btn.disabled = false;
   }
+}
+
+function confirmAppDelete(formEl) {
+  confirmAction('Remove this application record from your tracker?', () => formEl.submit());
 }
 </script>

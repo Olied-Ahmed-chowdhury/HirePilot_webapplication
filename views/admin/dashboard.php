@@ -16,57 +16,48 @@ declare(strict_types=1);
   </a>
 </div>
 
-<!-- System Statistics Row -->
-<div class="row g-4 mb-4">
+<div class="row g-3 mb-4">
   <div class="col-sm-6 col-xl-3">
     <div class="stat-card">
-      <div class="stat-icon indigo">
-        <i class="bi bi-people-fill"></i>
+      <div class="stat-top">
+        <span class="stat-label">Total Users</span>
+        <span class="stat-icon"><i class="bi bi-people"></i></span>
       </div>
-      <div class="stat-info">
-        <div class="stat-label">Total Users</div>
-        <div class="stat-value"><?= $totalUsers ?></div>
-        <div class="stat-sub">Registered accounts</div>
-      </div>
+      <div class="stat-value"><?= $totalUsers ?></div>
+      <div class="stat-sub">Registered accounts</div>
     </div>
   </div>
 
   <div class="col-sm-6 col-xl-3">
     <div class="stat-card">
-      <div class="stat-icon emerald">
-        <i class="bi bi-briefcase-fill"></i>
+      <div class="stat-top">
+        <span class="stat-label">Total Jobs</span>
+        <span class="stat-icon"><i class="bi bi-briefcase"></i></span>
       </div>
-      <div class="stat-info">
-        <div class="stat-label">Total Jobs</div>
-        <div class="stat-value"><?= $totalJobs ?></div>
-        <div class="stat-sub">Platform listings</div>
-      </div>
+      <div class="stat-value"><?= $totalJobs ?></div>
+      <div class="stat-sub">Platform listings</div>
     </div>
   </div>
 
   <div class="col-sm-6 col-xl-3">
     <div class="stat-card">
-      <div class="stat-icon cyan">
-        <i class="bi bi-send-check-fill"></i>
+      <div class="stat-top">
+        <span class="stat-label">Applications</span>
+        <span class="stat-icon"><i class="bi bi-send"></i></span>
       </div>
-      <div class="stat-info">
-        <div class="stat-label">Applications</div>
-        <div class="stat-value"><?= $totalApps ?></div>
-        <div class="stat-sub">Submitted to jobs</div>
-      </div>
+      <div class="stat-value"><?= $totalApps ?></div>
+      <div class="stat-sub">Submitted to jobs</div>
     </div>
   </div>
 
   <div class="col-sm-6 col-xl-3">
     <div class="stat-card">
-      <div class="stat-icon violet">
-        <i class="bi bi-robot"></i>
+      <div class="stat-top">
+        <span class="stat-label">AI Drafts</span>
+        <span class="stat-icon"><i class="bi bi-pencil-square"></i></span>
       </div>
-      <div class="stat-info">
-        <div class="stat-label">AI Drafts</div>
-        <div class="stat-value"><?= $totalDrafts ?></div>
-        <div class="stat-sub">Generated letters & emails</div>
-      </div>
+      <div class="stat-value"><?= $totalDrafts ?></div>
+      <div class="stat-sub">Generated letters &amp; emails</div>
     </div>
   </div>
 </div>

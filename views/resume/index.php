@@ -40,9 +40,7 @@ use HirePilot\Core\Csrf;
                 <i class="bi <?= str_contains($res['mime_type'], 'pdf') ? 'bi-filetype-pdf text-danger' : 'bi-file-earmark-word text-primary' ?>"></i>
               </div>
               <?php if ($res['is_primary']): ?>
-                <span class="badge bg-primary bg-opacity-10 text-primary border border-primary px-3 py-1 rounded-pill">
-                  <i class="bi bi-star-fill me-1 text-warning"></i> Default Primary
-                </span>
+                <span class="status-pill pill-applied">Primary</span>
               <?php endif; ?>
             </div>
 
@@ -81,9 +79,10 @@ use HirePilot\Core\Csrf;
                 </form>
               <?php endif; ?>
 
-              <form action="<?= BASE_URL ?>/resume/<?= $res['id'] ?>/delete" method="POST" class="d-inline" onsubmit="return confirm('Delete this resume?');">
+              <form action="<?= BASE_URL ?>/resume/<?= $res['id'] ?>/delete" method="POST" class="d-inline">
                 <?= Csrf::field() ?>
-                <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete resume">
+                <button type="button" class="btn btn-sm btn-outline-danger" title="Delete resume"
+                        onclick="confirmAction('Delete this resume permanently?', () => this.closest('form').submit())">
                   <i class="bi bi-trash"></i>
                 </button>
               </form>

@@ -47,7 +47,7 @@ use HirePilot\Core\Csrf;
                 <div class="small text-muted"><?= htmlspecialchars($d['job_company'] ?: 'Direct Outreach') ?></div>
               </td>
               <td>
-                <span class="badge bg-light text-dark border fw-normal">
+                <span class="hp-skill-chip">
                   <?= $d['draft_type'] === 'cover_letter' ? 'Cover Letter' : 'Application Email' ?>
                 </span>
               </td>
@@ -63,14 +63,15 @@ use HirePilot\Core\Csrf;
                   <span class="status-pill pill-under_review">Draft</span>
                 <?php endif; ?>
               </td>
-              <td class="small text-muted"><?= date('M d, Y', strtotime($d['created_at'])) ?></td>
+              <td class="small text-muted mono-num"><?= date('M d, Y', strtotime($d['created_at'])) ?></td>
               <td class="text-end text-nowrap">
                 <a href="<?= BASE_URL ?>/emails/<?= $d['id'] ?>" class="btn btn-sm btn-outline-primary me-1">
                   Review / Edit
                 </a>
-                <form action="<?= BASE_URL ?>/emails/<?= $d['id'] ?>/delete" method="POST" class="d-inline" onsubmit="return confirm('Delete this draft?');">
+                <form action="<?= BASE_URL ?>/emails/<?= $d['id'] ?>/delete" method="POST" class="d-inline">
                   <?= Csrf::field() ?>
-                  <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
+                  <button type="button" class="btn btn-sm btn-outline-danger" title="Delete"
+                          onclick="confirmAction('Delete this draft permanently?', () => this.closest('form').submit())"><i class="bi bi-trash"></i></button>
                 </form>
               </td>
             </tr>

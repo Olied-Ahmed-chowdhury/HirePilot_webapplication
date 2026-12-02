@@ -139,9 +139,10 @@ use HirePilot\Core\Csrf;
     <div class="hp-card p-4 border-danger border-opacity-25">
       <h6 class="fw-bold text-danger mb-2">Danger Zone</h6>
       <p class="small text-muted mb-3">Permanently delete this application from your tracking board.</p>
-      <form action="<?= BASE_URL ?>/applications/<?= $app['id'] ?>/delete" method="POST" onsubmit="return confirm('Delete this application record?');">
+      <form action="<?= BASE_URL ?>/applications/<?= $app['id'] ?>/delete" method="POST">
         <?= Csrf::field() ?>
-        <button type="submit" class="btn btn-outline-danger w-100 btn-sm">
+        <button type="button" class="btn btn-outline-danger w-100 btn-sm"
+                onclick="confirmAction('Permanently delete this application record?', () => this.closest('form').submit())">
           <i class="bi bi-trash me-1"></i> Delete Application
         </button>
       </form>

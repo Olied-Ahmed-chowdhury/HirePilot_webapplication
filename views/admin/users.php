@@ -53,16 +53,16 @@ use HirePilot\Core\Csrf;
             </td>
             <td class="small text-muted"><?= htmlspecialchars($u['location'] ?: 'Unspecified') ?></td>
             <td>
-              <span class="badge <?= $u['role'] === 'admin' ? 'bg-danger' : 'bg-primary' ?> bg-opacity-10 <?= $u['role'] === 'admin' ? 'text-danger' : 'text-primary' ?> border small">
+              <span class="status-pill <?= $u['role'] === 'admin' ? 'pill-rejected' : 'pill-applied' ?>">
                 <?= ucfirst($u['role']) ?>
               </span>
             </td>
             <td>
-              <span class="badge <?= $u['is_active'] ? 'bg-success' : 'bg-secondary' ?> bg-opacity-10 <?= $u['is_active'] ? 'text-success' : 'text-secondary' ?> small">
-                <?= $u['is_active'] ? 'Active' : 'Deactivated' ?>
+              <span class="status-pill <?= $u['is_active'] ? 'pill-active' : 'pill-closed' ?>">
+                <?= $u['is_active'] ? 'Active' : 'Disabled' ?>
               </span>
             </td>
-            <td class="small text-muted"><?= date('M d, Y', strtotime($u['created_at'])) ?></td>
+            <td class="small text-muted mono-num"><?= date('M d, Y', strtotime($u['created_at'])) ?></td>
             <td class="text-end">
               <?php if ($u['id'] !== \HirePilot\Core\Auth::id()): ?>
                 <form action="<?= BASE_URL ?>/admin/users/<?= $u['id'] ?>/toggle" method="POST" class="d-inline" onsubmit="return confirm('Toggle active status for this user?');">

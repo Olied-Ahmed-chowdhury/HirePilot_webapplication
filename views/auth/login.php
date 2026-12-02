@@ -1,6 +1,6 @@
 <?php
 /**
- * HirePilot AI — Login View
+ * HirePilot AI — Clean Utility-First Login View
  * Author: Olied Ahmed Chowdhury (ID: 242-134-017, Batch: 7th)
  */
 
@@ -8,55 +8,46 @@ declare(strict_types=1);
 
 use HirePilot\Core\Csrf;
 ?>
-<div class="d-flex align-items-center gap-2 mb-4 d-lg-none">
-  <div class="sidebar-brand-icon"><i class="bi bi-compass"></i></div>
-  <span class="fs-5 fw-bold">HirePilot AI</span>
-</div>
+<h1 class="hp-auth-title">Sign in to HirePilot AI</h1>
+<p class="hp-auth-subtitle">Enter your credentials to access your workspace</p>
 
-<h2 class="auth-title">Sign in</h2>
-<p class="auth-subtitle">Enter your credentials to access your workspace</p>
-
-<form action="<?= BASE_URL ?>/auth/login" method="POST" id="login-form">
+<form action="<?= BASE_URL ?>/auth/login" method="POST" id="login-form" class="needs-validation" novalidate>
   <?= Csrf::field() ?>
 
   <div class="mb-3">
     <label for="email" class="form-label">Email address</label>
-    <div class="input-group-icon">
-      <i class="bi bi-envelope"></i>
-      <input type="email" class="form-control" id="email" name="email"
-             placeholder="name@example.com" required autocomplete="email" autofocus>
-    </div>
+    <input type="email" class="form-control" id="email" name="email"
+           placeholder="name@example.com" required autocomplete="email" autofocus>
+    <div class="invalid-feedback">Please enter a valid email address.</div>
   </div>
 
   <div class="mb-3">
     <label for="password" class="form-label">Password</label>
-    <div class="input-group-icon">
-      <i class="bi bi-lock"></i>
+    <div class="hp-password-field">
       <input type="password" class="form-control" id="password" name="password"
-             placeholder="Enter password" required autocomplete="current-password">
+             placeholder="Enter your password" required autocomplete="current-password">
+      <button type="button" class="hp-pw-toggle" data-toggle-pw="password" aria-label="Show password">
+        <i class="bi bi-eye"></i>
+      </button>
+      <div class="invalid-feedback">Password is required.</div>
     </div>
   </div>
 
-  <button type="submit" class="btn btn-primary w-100 py-2 mt-1 mb-3" id="login-btn">
+  <button type="submit" class="btn btn-primary w-100 mt-2 mb-3" id="login-btn">
     Sign In
   </button>
 </form>
 
-<div class="p-3 bg-light rounded border mb-3">
-  <div class="small fw-semibold text-muted mb-2">Demo Accounts</div>
-  <div class="d-flex gap-2">
-    <button type="button" class="btn btn-sm btn-outline-secondary flex-fill" onclick="fillCreds('demo@hirepilot.ai', 'Demo@1234')">
-      Candidate Demo
-    </button>
-    <button type="button" class="btn btn-sm btn-outline-secondary flex-fill" onclick="fillCreds('admin@hirepilot.ai', 'Admin@1234')">
-      Admin Demo
-    </button>
-  </div>
+<div class="hp-demo-quick">
+  <span class="text-muted">Quick demo:</span>
+  <button type="button" class="hp-link-btn" onclick="fillCreds('demo@hirepilot.ai', 'Demo@1234')">Candidate</button>
+  <span class="text-muted">&middot;</span>
+  <button type="button" class="hp-link-btn" onclick="fillCreds('admin@hirepilot.ai', 'Admin@1234')">Admin</button>
 </div>
 
-<p class="text-center text-muted small mb-0">
+<p class="hp-auth-switch mb-0">
   Don't have an account?
-  <a href="<?= BASE_URL ?>/auth/register" class="fw-semibold">Create account</a>
+  <a href="<?= BASE_URL ?>/auth/register">Create account</a>
 </p>
 
 <script>
@@ -64,4 +55,28 @@ function fillCreds(email, pass) {
   document.getElementById('email').value = email;
   document.getElementById('password').value = pass;
 }
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('[data-toggle-pw]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = document.getElementById(btn.getAttribute('data-toggle-pw'));
+      if (!target) return;
+      const isHidden = target.type === 'password';
+      target.type = isHidden ? 'text' : 'password';
+      btn.innerHTML = isHidden ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+      btn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+    });
+  });
+
+  const form = document.getElementById('login-form');
+  form.addEventListener('submit', (e) => {
+    if (!form.checkValidity()) {
+      e.preventDefault();
+      e.stopPropagation();
+    } else {
+      btnLoading(document.getElementById('login-btn'), true);
+    }
+    form.classList.add('was-validated');
+  });
+});
 </script>

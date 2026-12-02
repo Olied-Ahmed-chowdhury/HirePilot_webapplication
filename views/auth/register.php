@@ -1,6 +1,6 @@
 <?php
 /**
- * HirePilot AI — Registration View
+ * HirePilot AI — Clean Utility-First Registration View
  * Author: Olied Ahmed Chowdhury (ID: 242-134-017, Batch: 7th)
  */
 
@@ -8,59 +8,96 @@ declare(strict_types=1);
 
 use HirePilot\Core\Csrf;
 ?>
-<div class="d-flex align-items-center gap-2 mb-4 d-lg-none">
-  <div class="sidebar-brand-icon"><i class="bi bi-compass"></i></div>
-  <span class="fs-5 fw-bold">HirePilot AI</span>
-</div>
+<h1 class="hp-auth-title">Create your account</h1>
+<p class="hp-auth-subtitle">Start organizing job matches, drafts, and applications</p>
 
-<h2 class="auth-title">Create account</h2>
-<p class="auth-subtitle">Register to start tracking applications and matching jobs</p>
-
-<form action="<?= BASE_URL ?>/auth/register" method="POST" id="register-form">
+<form action="<?= BASE_URL ?>/auth/register" method="POST" id="register-form" class="needs-validation" novalidate>
   <?= Csrf::field() ?>
 
   <div class="mb-3">
-    <label for="name" class="form-label">Full Name</label>
-    <div class="input-group-icon">
-      <i class="bi bi-person"></i>
-      <input type="text" class="form-control" id="name" name="name"
-             placeholder="Olied Ahmed Chowdhury" required autofocus>
-    </div>
+    <label for="name" class="form-label">Full name</label>
+    <input type="text" class="form-control" id="name" name="name"
+           placeholder="Your full name" required autofocus>
+    <div class="invalid-feedback">Please enter your full name.</div>
   </div>
 
   <div class="mb-3">
     <label for="email" class="form-label">Email address</label>
-    <div class="input-group-icon">
-      <i class="bi bi-envelope"></i>
-      <input type="email" class="form-control" id="email" name="email"
-             placeholder="name@example.com" required autocomplete="email">
-    </div>
+    <input type="email" class="form-control" id="email" name="email"
+           placeholder="name@example.com" required autocomplete="email">
+    <div class="invalid-feedback">Please enter a valid email address.</div>
   </div>
 
   <div class="mb-3">
     <label for="password" class="form-label">Password</label>
-    <div class="input-group-icon">
-      <i class="bi bi-lock"></i>
+    <div class="hp-password-field">
       <input type="password" class="form-control" id="password" name="password"
-             placeholder="Min 8 chars, 1 uppercase, 1 number" required autocomplete="new-password">
+             placeholder="Min 8 chars, 1 uppercase, 1 number" minlength="8" required autocomplete="new-password">
+      <button type="button" class="hp-pw-toggle" data-toggle-pw="password" aria-label="Show password">
+        <i class="bi bi-eye"></i>
+      </button>
+      <div class="invalid-feedback">Use at least 8 characters including 1 uppercase letter and 1 number.</div>
     </div>
   </div>
 
   <div class="mb-3">
-    <label for="password_confirm" class="form-label">Confirm Password</label>
-    <div class="input-group-icon">
-      <i class="bi bi-shield-check"></i>
+    <label for="password_confirm" class="form-label">Confirm password</label>
+    <div class="hp-password-field">
       <input type="password" class="form-control" id="password_confirm" name="password_confirm"
-             placeholder="Re-enter password" required autocomplete="new-password">
+             placeholder="Re-enter your password" required autocomplete="new-password">
+      <button type="button" class="hp-pw-toggle" data-toggle-pw="password_confirm" aria-label="Show confirm password">
+        <i class="bi bi-eye"></i>
+      </button>
+      <div class="invalid-feedback">Passwords must match.</div>
     </div>
   </div>
 
-  <button type="submit" class="btn btn-primary w-100 py-2 mt-1 mb-3">
+  <button type="submit" class="btn btn-primary w-100 mt-2 mb-3" id="register-btn">
     Create Account
   </button>
 </form>
 
-<p class="text-center text-muted small mb-0">
+<p class="hp-auth-switch mb-0">
   Already have an account?
-  <a href="<?= BASE_URL ?>/auth/login" class="fw-semibold">Sign in</a>
+  <a href="<?= BASE_URL ?>/auth/login">Sign in</a>
 </p>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('[data-toggle-pw]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = document.getElementById(btn.getAttribute('data-toggle-pw'));
+      if (!target) return;
+      const isHidden = target.type === 'password';
+      target.type = isHidden ? 'text' : 'password';
+      btn.innerHTML = isHidden ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+      btn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+    });
+  });
+
+  const form = document.getElementById('register-form');
+  const pw   = document.getElementById('password');
+  const pwc  = document.getElementById('password_confirm');
+
+  function syncConfirmValidity() {
+    if (pwc.value && pw.value !== pwc.value) {
+      pwc.setCustomValidity('Passwords do not match');
+    } else {
+      pwc.setCustomValidity('');
+    }
+  }
+  pw.addEventListener('input', syncConfirmValidity);
+  pwc.addEventListener('input', syncConfirmValidity);
+
+  form.addEventListener('submit', (e) => {
+    syncConfirmValidity();
+    if (!form.checkValidity()) {
+      e.preventDefault();
+      e.stopPropagation();
+    } else {
+      btnLoading(document.getElementById('register-btn'), true);
+    }
+    form.classList.add('was-validated');
+  });
+});
+</script>

@@ -21,14 +21,16 @@ use HirePilot\Controllers\ApplicationController;
 use HirePilot\Controllers\NotificationController;
 use HirePilot\Controllers\AdminController;
 use HirePilot\Controllers\AssistantController;
+use HirePilot\Controllers\PageController;
 
-// Root
+// Root & Editorial Pages
 Router::get('/', function () {
     if (Auth::check()) {
         Auth::redirect('/dashboard');
     }
     Auth::redirect('/auth/login');
 });
+Router::get('/about', [PageController::class, 'about']);
 
 // Authentication (SRS 2.1)
 Router::get('/auth/login',     [AuthController::class, 'showLogin']);

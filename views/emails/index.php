@@ -7,6 +7,7 @@
 declare(strict_types=1);
 
 use HirePilot\Core\Csrf;
+use HirePilot\Helpers\BrandLogo;
 ?>
 <div class="page-header">
   <div>
@@ -43,8 +44,13 @@ use HirePilot\Core\Csrf;
           <?php foreach ($drafts as $d): ?>
             <tr>
               <td>
-                <div class="fw-semibold"><?= htmlspecialchars($d['job_title'] ?: 'General Application') ?></div>
-                <div class="small text-muted"><?= htmlspecialchars($d['job_company'] ?: 'Direct Outreach') ?></div>
+                <div class="d-flex align-items-center gap-2">
+                  <?= BrandLogo::company((string) ($d['job_company'] ?: 'Direct Outreach'), 34) ?>
+                  <div>
+                    <div class="fw-bold text-dark"><?= htmlspecialchars($d['job_title'] ?: 'General Application') ?></div>
+                    <div class="small text-muted"><?= htmlspecialchars($d['job_company'] ?: 'Direct Outreach') ?></div>
+                  </div>
+                </div>
               </td>
               <td>
                 <span class="hp-skill-chip">

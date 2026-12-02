@@ -7,6 +7,7 @@
 declare(strict_types=1);
 
 use HirePilot\Core\Csrf;
+use HirePilot\Helpers\BrandLogo;
 
 $skills = !empty($job['skills_required']) ? (is_string($job['skills_required']) ? (json_decode($job['skills_required'], true) ?: []) : $job['skills_required']) : [];
 ?>
@@ -19,9 +20,7 @@ $skills = !empty($job['skills_required']) ? (is_string($job['skills_required']) 
     <div class="hp-card p-4 mb-4">
       <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
         <div class="d-flex gap-3 align-items-center">
-          <div class="job-company-logo" style="width: 50px; height: 50px;">
-            <i class="bi bi-building text-secondary fs-4"></i>
-          </div>
+          <?= BrandLogo::company((string) ($job['company'] ?? 'Company'), 50) ?>
           <div>
             <h3 class="fw-bold mb-1 h4"><?= htmlspecialchars($job['title']) ?></h3>
             <div class="text-muted small">

@@ -10,11 +10,14 @@ namespace HirePilot\Controllers;
 
 use HirePilot\Core\Auth;
 use HirePilot\Core\Csrf;
+use HirePilot\Core\Database;
 use HirePilot\Core\Flash;
 use HirePilot\Models\Application;
 use HirePilot\Models\Job;
 use HirePilot\Models\Notification;
 use HirePilot\Models\Resume;
+use HirePilot\Models\User;
+use HirePilot\Services\JobMatchingService;
 
 class ApplicationController
 {
@@ -37,8 +40,29 @@ class ApplicationController
         $applications = $this->appModel->getAllByUser($userId, $status);
         $statusCounts = $this->appModel->getCountsByStatus($userId);
 
+        $db = Database::getInstance();
+        $aiDraftsCount = (int) ($db->fetchOne(
+            "SELECT COUNT(*) AS c FROM email_drafts WHERE user_id = :uid",
+            [':uid' => $userId]
+        )['c'] ?? 0);
+
+        $user = (new User())->findById($userId) ?? [];
+        $userSkills = !empty($user['skills'])
+            ? (is_string($user['skills']) ? (json_decode($user['skills'], true) ?? []) : $user['skills'])
+            : [];
+        $matcher = new JobMatchingService();
+        $jobModel = new Job();
+
+        foreach ($applications as &$app) {
+            $jobRow = !empty($app['job_id']) ? $jobModel->findById((int) $app['job_id']) : null;
+            $app['match_score'] = $jobRow
+                ? $matcher->calculateScore($jobRow, $userSkills, $user['work_preference'] ?? 'any')
+                : 75;
+        }
+        unset($app);
+
         $pageTitle = 'Application Pipeline';
-        $navbarTitle = 'Applications & Status Tracker';
+        $navbarTitle = 'Job Application Tracker';
 
         ob_start();
         require VIEWS_PATH . '/applications/index.php';

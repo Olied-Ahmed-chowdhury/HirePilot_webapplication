@@ -7,6 +7,7 @@
 declare(strict_types=1);
 
 use HirePilot\Core\Csrf;
+use HirePilot\Helpers\BrandLogo;
 
 $q           = htmlspecialchars($_GET['q'] ?? '');
 $currentType = $_GET['job_type'] ?? '';
@@ -104,7 +105,7 @@ $minMatch    = (int) ($_GET['min_match'] ?? 0);
         <div class="job-card h-100 d-flex flex-column justify-content-between">
           <div>
             <div class="d-flex justify-content-between align-items-start mb-3">
-              <div class="job-company-logo"><i class="bi bi-building"></i></div>
+              <?= BrandLogo::company((string) ($job['company'] ?? 'Company'), 44) ?>
               <div class="d-flex gap-1 align-items-center">
                 <?php if (!empty($job['external_url'])): ?>
                   <span class="status-pill pill-active">Live</span>

@@ -27,45 +27,14 @@ $isRegister = str_contains($_SERVER['REQUEST_URI'] ?? '', '/register');
       <h1 class="hp-auth-hero-title">
         Your AI-powered pilot for career discovery &amp; application management.
       </h1>
-      <p class="hp-auth-hero-desc">
+      <p class="hp-auth-hero-desc mb-0">
         Discover skill-matched openings, generate AI application outreach with human approval, and organize your tracking pipeline in one unified workspace.
       </p>
-
-      <div class="hp-auth-preview">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <span class="small fw-semibold text-white">Workspace Preview</span>
-          <span class="badge bg-primary bg-opacity-25 text-white border border-primary border-opacity-25" style="font-size:0.7rem;">Live Engine</span>
-        </div>
-
-        <div class="row g-2">
-          <div class="col-7">
-            <div class="hp-auth-preview-tile h-100">
-              <div class="small fw-semibold text-white mb-1">Full-Stack Engineer</div>
-              <div class="mono-num mb-2" style="font-size:0.75rem;color:#93C5FD;">Match Score: 92%</div>
-              <div class="d-flex flex-wrap gap-1 mb-2">
-                <span class="badge bg-white bg-opacity-10 text-light fw-normal" style="font-size:0.68rem;">PHP OOP</span>
-                <span class="badge bg-white bg-opacity-10 text-light fw-normal" style="font-size:0.68rem;">MySQL</span>
-              </div>
-              <span class="badge bg-success bg-opacity-25 text-white fw-normal" style="font-size:0.68rem;">AI Draft Ready</span>
-            </div>
-          </div>
-          <div class="col-5 d-flex flex-column gap-2">
-            <div class="hp-auth-preview-tile">
-              <div style="font-size:0.7rem;color:#94A3B8;">Live Job Sync</div>
-              <div class="mono-num fw-bold text-white">ATS + LinkedIn</div>
-            </div>
-            <div class="hp-auth-preview-tile">
-              <div style="font-size:0.7rem;color:#94A3B8;">Approval Gate</div>
-              <div class="mono-num fw-bold text-white">Human Review</div>
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
 
-    <div class="pt-3 border-top border-secondary border-opacity-25" style="font-size:0.76rem;color:#94A3B8;">
-      <div class="fw-semibold text-light">Final Project Submission &bull; Olied Ahmed Chowdhury &bull; 7th Batch</div>
-      <div>ID: 242-134-017 &bull; Department of Software Engineering &bull; Metropolitan University</div>
+    <div class="pt-3 border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center" style="font-size:0.78rem;color:#94A3B8;">
+      <span>&copy; <?= date('Y') ?> HirePilot AI</span>
+      <a href="<?= BASE_URL ?>/about" class="text-decoration-none" style="color:#CBD5E1;">About &amp; Author</a>
     </div>
   </aside>
 

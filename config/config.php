@@ -106,6 +106,12 @@ $CONFIG = [
         'apify_token'   => env('APIFY_API_TOKEN', ''),
         'apify_actor'   => env('APIFY_LINKEDIN_ACTOR', 'bebity~linkedin-jobs-scraper'),
     ],
+
+    'google' => [
+        'client_id'     => env('GOOGLE_CLIENT_ID', ''),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET', ''),
+        'redirect_uri'  => env('GOOGLE_REDIRECT_URI', ''),
+    ],
 ];
 
 function config(string $key, mixed $default = null): mixed

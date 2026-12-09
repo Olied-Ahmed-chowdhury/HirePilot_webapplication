@@ -32,11 +32,13 @@ Router::get('/', function () {
 });
 Router::get('/about', [PageController::class, 'about']);
 
-// Authentication (SRS 2.1)
+// Authentication (SRS 2.1 + Google OAuth)
 Router::get('/auth/login',     [AuthController::class, 'showLogin']);
 Router::post('/auth/login',    [AuthController::class, 'login']);
 Router::get('/auth/register',  [AuthController::class, 'showRegister']);
 Router::post('/auth/register', [AuthController::class, 'register']);
+Router::get('/auth/google',    [AuthController::class, 'redirectToGoogle']);
+Router::get('/callback',       [AuthController::class, 'handleGoogleCallback']);
 Router::get('/auth/logout',    [AuthController::class, 'logout']);
 
 // AI Follow-Up Inquiry & Onboarding (SRS 2.3)

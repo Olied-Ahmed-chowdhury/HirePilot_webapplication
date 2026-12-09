@@ -12,6 +12,7 @@ use HirePilot\Core\Auth;
 use HirePilot\Core\Csrf;
 use HirePilot\Core\Flash;
 use HirePilot\Models\User;
+use HirePilot\Services\GoogleAuthService;
 
 class AuthController
 {
@@ -163,6 +164,75 @@ class AuthController
         Auth::logout();
         Flash::info('You have been signed out.');
         Auth::redirect('/auth/login');
+    }
+
+    // ── GET /auth/google ──────────────────────────────────────────────────────
+    public function redirectToGoogle(array $params = []): void
+    {
+        $google = new GoogleAuthService();
+        if (!$google->isConfigured()) {
+            Flash::error('Google Sign-In is not configured. Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in environment variables.');
+            Auth::redirect('/auth/login');
+        }
+
+        $state = bin2hex(random_bytes(16));
+        $_SESSION['oauth_state'] = $state;
+        header('Location: ' . $google->getAuthUrl($state));
+        exit;
+    }
+
+    // ── GET /callback ─────────────────────────────────────────────────────────
+    public function handleGoogleCallback(array $params = []): void
+    {
+        try {
+            if (!empty($_GET['error'])) {
+                throw new \RuntimeException('Google authentication was cancelled.');
+            }
+
+            $state    = (string) ($_GET['state'] ?? '');
+            $expected = (string) ($_SESSION['oauth_state'] ?? '');
+            unset($_SESSION['oauth_state']);
+
+            if ($expected === '' || $state === '' || !hash_equals($expected, $state)) {
+                throw new \RuntimeException('Invalid OAuth state parameter. Please try again.');
+            }
+
+            $code = trim((string) ($_GET['code'] ?? ''));
+            if ($code === '') {
+                throw new \RuntimeException('Missing Google authorization code.');
+            }
+
+            $google  = new GoogleAuthService();
+            $profile = $google->fetchUserFromCode($code);
+
+            $user = $this->userModel->findByEmail($profile['email']);
+            if (!$user) {
+                $userId = $this->userModel->create([
+                    'name'                 => $profile['name'],
+                    'email'                => $profile['email'],
+                    'password_hash'        => User::hashPassword(bin2hex(random_bytes(16))),
+                    'role'                 => 'user',
+                    'onboarding_completed' => 0,
+                ]);
+                $user = $this->userModel->findById($userId);
+            } elseif (!(int) ($user['is_active'] ?? 1)) {
+                throw new \RuntimeException('This account has been deactivated.');
+            }
+
+            Auth::login(User::forSession($user));
+            $this->userModel->touchLastLogin((int) $user['id']);
+            Csrf::regenerate();
+
+            $target = empty($user['onboarding_completed']) && ($user['role'] ?? 'user') !== 'admin'
+                ? '/onboarding'
+                : '/dashboard';
+
+            Flash::success("Signed in with Google as {$user['name']}.");
+            Auth::redirect($target);
+        } catch (\Throwable $e) {
+            Flash::error($e->getMessage());
+            Auth::redirect('/auth/login');
+        }
     }
 
     private function json(array $data, int $status = 200): void

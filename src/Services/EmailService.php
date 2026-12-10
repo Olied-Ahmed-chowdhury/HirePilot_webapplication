@@ -42,7 +42,13 @@ class EmailService
     {
         $logDir = STORAGE_PATH . '/logs';
         if (!is_dir($logDir)) {
-            mkdir($logDir, 0755, true);
+            @mkdir($logDir, 0755, true);
+        }
+        if (!is_dir($logDir) || !is_writable($logDir)) {
+            $logDir = rtrim(sys_get_temp_dir(), '/\\') . '/hirepilot_logs';
+            if (!is_dir($logDir)) {
+                @mkdir($logDir, 0755, true);
+            }
         }
 
         // If driver is 'log' or credentials are not filled, run in safe preview/log mode
@@ -59,7 +65,7 @@ class EmailService
                 str_repeat('=', 60)
             );
 
-            file_put_contents($logDir . '/mail.log', $logEntry, FILE_APPEND);
+            @file_put_contents($logDir . '/mail.log', $logEntry, FILE_APPEND);
 
             return [
                 'success' => true,

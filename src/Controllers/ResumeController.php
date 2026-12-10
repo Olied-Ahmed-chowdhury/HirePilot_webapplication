@@ -81,13 +81,10 @@ class ResumeController
 
             // Generate safe filename
             $safeName   = bin2hex(random_bytes(16)) . '.' . $ext;
-            $uploadDir  = STORAGE_PATH . '/uploads';
-            if (!is_dir($uploadDir)) {
-                mkdir($uploadDir, 0755, true);
-            }
-
+            $uploadDir  = $this->resolveUploadDir();
             $targetPath = $uploadDir . '/' . $safeName;
-            if (!move_uploaded_file($file['tmp_name'], $targetPath)) {
+
+            if (!move_uploaded_file($file['tmp_name'], $targetPath) && !@copy($file['tmp_name'], $targetPath)) {
                 throw new \RuntimeException('Failed to save uploaded file to storage.');
             }
 
@@ -133,7 +130,13 @@ class ResumeController
             Auth::redirect('/resume');
         }
 
-        $fullPath = STORAGE_PATH . '/uploads/' . $resume['filename'];
+        $fullPath = $this->resolveUploadDir() . '/' . $resume['filename'];
+        if (!file_exists($fullPath)) {
+            $legacyPath = STORAGE_PATH . '/uploads/' . $resume['filename'];
+            if (file_exists($legacyPath)) {
+                $fullPath = $legacyPath;
+            }
+        }
         if (!file_exists($fullPath)) {
             Flash::error('File does not exist on disk.');
             Auth::redirect('/resume');
@@ -184,6 +187,23 @@ class ResumeController
         Auth::redirect('/resume');
     }
 
+    private function resolveUploadDir(): string
+    {
+        $configured = rtrim((string) config('upload.path', STORAGE_PATH . '/uploads'), '/\\');
+        if (!is_dir($configured)) {
+            @mkdir($configured, 0755, true);
+        }
+        if (is_dir($configured) && is_writable($configured)) {
+            return $configured;
+        }
+
+        $fallback = rtrim(sys_get_temp_dir(), '/\\') . '/hirepilot_uploads';
+        if (!is_dir($fallback)) {
+            @mkdir($fallback, 0755, true);
+        }
+        return $fallback;
+    }
+
     /**
      * Text extractor helper for PDF and DOCX documents.
      */
@@ -191,7 +211,7 @@ class ResumeController
     {
         $text = '';
 
-        if ($ext === 'docx') {
+        if ($ext === 'docx' && class_exists(ZipArchive::class)) {
             $zip = new ZipArchive();
             if ($zip->open($filePath) === true) {
                 if (($xmlIndex = $zip->locateName('word/document.xml')) !== false) {

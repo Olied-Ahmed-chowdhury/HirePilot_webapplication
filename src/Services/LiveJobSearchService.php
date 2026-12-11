@@ -27,7 +27,7 @@ class LiveJobSearchService
         $this->fantasticKey = (string) config('jobs_api.fantastic_key', '');
         $this->fantasticUrl = (string) config('jobs_api.fantastic_url', 'https://data.fantastic.jobs/v1/active-ats');
         $this->apifyToken   = (string) config('jobs_api.apify_token', '');
-        $this->apifyActor   = (string) config('jobs_api.apify_actor', 'bebity~linkedin-jobs-scraper');
+        $this->apifyActor   = (string) config('jobs_api.apify_actor', 'dataji~apify-linkdin-jobs');
         $this->jobModel     = new Job();
     }
 
@@ -123,13 +123,19 @@ class LiveJobSearchService
 
         if ($this->apifyToken !== '') {
             $actor = str_replace('/', '~', $this->apifyActor);
-            $url = "https://api.apify.com/v2/acts/{$actor}/run-sync-get-dataset-items?token=" . urlencode($this->apifyToken);
+            $limit = max(1, min(20, $limit));
+            $url = "https://api.apify.com/v2/acts/{$actor}/run-sync-get-dataset-items?token=" . urlencode($this->apifyToken) . "&limit={$limit}";
 
-            $payload = [
-                'keywords' => $keywords,
-                'location' => trim($location) !== '' ? trim($location) : 'United States',
-                'limit'    => max(1, min(20, $limit)),
-            ];
+            $payload = str_contains($actor, 'dataji')
+                ? [
+                    'searchUrls' => [],
+                    'keywords'   => $keywords,
+                ]
+                : [
+                    'keywords' => $keywords,
+                    'location' => trim($location) !== '' ? trim($location) : 'United States',
+                    'limit'    => $limit,
+                ];
 
             $resp = $this->httpPostJson($url, $payload, ['Content-Type: application/json'], 20);
             if ($resp['ok'] && is_array($resp['data']) && count($resp['data']) > 0) {

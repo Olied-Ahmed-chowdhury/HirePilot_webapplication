@@ -104,7 +104,7 @@ $CONFIG = [
         'fantastic_key' => env('FANTASTIC_JOBS_API_KEY', ''),
         'fantastic_url' => env('FANTASTIC_JOBS_API_URL', 'https://data.fantastic.jobs/v1/active-ats'),
         'apify_token'   => env('APIFY_API_TOKEN', ''),
-        'apify_actor'   => env('APIFY_LINKEDIN_ACTOR', 'bebity~linkedin-jobs-scraper'),
+        'apify_actor'   => env('APIFY_LINKEDIN_ACTOR', 'dataji~apify-linkdin-jobs'),
     ],
 
     'google' => [
